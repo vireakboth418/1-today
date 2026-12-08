@@ -66,4 +66,14 @@ proxy.conf.json  Local Angular-to-API proxy
 public/          Static assets
 ```
 
-Tailwind is configured through `.postcssrc.json`. The API uses secure password hashing and HttpOnly session cookies. Configure a hosted MongoDB URI and deploy the API behind HTTPS before using this local-development setup as a public service.
+Tailwind is configured through `.postcssrc.json`. The API uses secure password hashing and HttpOnly session cookies.
+
+## Deploy to Vercel
+
+Vercel builds the Angular app from `dist/habit-ledger/browser` and routes `/api/*` requests to the Express API. Before deploying, add these environment variables in the Vercel project settings:
+
+- `MONGODB_URI`: connection string for a hosted MongoDB database
+- `MONGODB_DATABASE`: database name (for example, `daymark`)
+- `GOOGLE_CLIENT_ID`: optional; set this to enable Google sign-in
+
+Make sure your MongoDB provider allows connections from the deployment and, if Google sign-in is enabled, add your deployed site origin to the Google OAuth client's authorized JavaScript origins.

@@ -15,6 +15,37 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID || '';
 const googleAuthClient = googleClientId ? new OAuth2Client(googleClientId) : null;
 const habitColors = ['#b9976b', '#86a897', '#8495b5', '#78a8b7', '#aa8caf', '#c69a7a', '#cb8d91', '#8f9b74'];
 let database;
+let databaseReady;
+
+async function initializeDatabase() {
+  if (!databaseReady) {
+    databaseReady = (async () => {
+      await mongoClient.connect();
+      database = mongoClient.db(databaseName);
+      await Promise.all([
+        database.collection('users').createIndex({ email: 1 }, { unique: true }),
+        database.collection('users').createIndex({ googleId: 1 }, { unique: true, sparse: true }),
+        database.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true }),
+        database.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+        database.collection('habits').createIndex({ userId: 1, createdAt: 1 }),
+        database.collection('habits').createIndex(
+          { userId: 1, clientId: 1 },
+          { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } },
+        ),
+        database.collection('entries').createIndex({ userId: 1, habitId: 1, date: 1 }, { unique: true }),
+        database.collection('yearlyActivities').createIndex({ nameKey: 1 }, { unique: true }),
+        database.collection('yearlyChecklistEntries').createIndex(
+          { userId: 1, activityId: 1 },
+          { unique: true },
+        ),
+      ]);
+    })().catch((error) => {
+      databaseReady = undefined;
+      throw error;
+    });
+  }
+  await databaseReady;
+}
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '16kb' }));
@@ -23,6 +54,14 @@ app.use((request, response, next) => {
     request.body = {};
   }
   next();
+});
+app.use('/api', async (request, response, next) => {
+  try {
+    await initializeDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 class ApiError extends Error {
@@ -645,25 +684,7 @@ app.use((error, request, response, next) => {
 });
 
 async function start() {
-  await mongoClient.connect();
-  database = mongoClient.db(databaseName);
-  await Promise.all([
-    database.collection('users').createIndex({ email: 1 }, { unique: true }),
-    database.collection('users').createIndex({ googleId: 1 }, { unique: true, sparse: true }),
-    database.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true }),
-    database.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
-    database.collection('habits').createIndex({ userId: 1, createdAt: 1 }),
-    database.collection('habits').createIndex(
-      { userId: 1, clientId: 1 },
-      { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } },
-    ),
-    database.collection('entries').createIndex({ userId: 1, habitId: 1, date: 1 }, { unique: true }),
-    database.collection('yearlyActivities').createIndex({ nameKey: 1 }, { unique: true }),
-    database.collection('yearlyChecklistEntries').createIndex(
-      { userId: 1, activityId: 1 },
-      { unique: true },
-    ),
-  ]);
+  await initializeDatabase();
 
   const port = Number(process.env.PORT || 3001);
   app.listen(port, 'localhost', () => {
@@ -671,8 +692,12 @@ async function start() {
   });
 }
 
-start().catch(async (error) => {
-  console.error('Could not start Daymark API. Check that MongoDB is running and accessible.', error);
-  await mongoClient.close();
-  process.exitCode = 1;
-});
+module.exports = app;
+
+if (require.main === module) {
+  start().catch(async (error) => {
+    console.error('Could not start Daymark API. Check that MongoDB is running and accessible.', error);
+    await mongoClient.close();
+    process.exitCode = 1;
+  });
+}
