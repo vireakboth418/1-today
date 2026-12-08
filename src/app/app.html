@@ -1,0 +1,360 @@
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<div class="app-shell" [class.dark-theme]="isDark()">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Daymark home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M8 16.5 13.2 22 24 10" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </span>
+      <span>1% Today<span class="brand-period">.</span></span>
+    </a>
+    <div class="topbar-date">
+      <span class="date-live-dot"></span>
+      <span>{{ localDateLabel() }}</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-button theme-toggle" type="button" (click)="toggleTheme()" [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'" title="Toggle theme">
+        @if (isDark()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" />
+          </svg>
+        }
+      </button>
+      @if (user(); as currentUser) {
+        <div class="account-actions">
+          <span class="account-greeting">Hey, {{ greetingName(currentUser) }}</span>
+          <button type="button" class="sign-in-button" (click)="logout()">Sign out</button>
+        </div>
+      } @else {
+        <button type="button" class="sign-in-button" (click)="openAuth()">Sign in</button>
+      }
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL SPACE</p>
+          <h1>A little better, <span>every day.</span></h1>
+          <p class="welcome-subtitle">A new month is a fresh page. Let's make it count.</p>
+        </div>
+        <div class="month-picker" aria-label="Choose tracker month">
+          <button type="button" class="month-arrow" aria-label="Previous month" (click)="changeMonth(-1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <div class="month-picker-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" /></svg>
+            <span>{{ monthTitle() }}</span>
+          </div>
+          <button type="button" class="month-arrow" aria-label="Next month" (click)="changeMonth(1)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
+      </section>
+
+      @if (apiError()) {
+        <p class="status-message" role="alert">{{ apiError() }}</p>
+      }
+
+      <section class="tracker-section">
+        <div class="section-heading">
+          <div>
+            <div class="section-title-row">
+              <h2>Your monthly rhythm</h2>
+              <span class="habit-count">{{ habitCount() }}</span>
+            </div>
+            <p class="section-description">
+              @if (user()) {
+                Your progress is saved as you go.
+              } @else {
+                Add habits now. Sign in when you're ready to track them.
+              }
+            </p>
+          </div>
+          <div class="tracker-legend" aria-label="Tracker legend">
+            <span><i class="legend-dot done-dot">✓</i> Done</span>
+            <span><i class="legend-dot missed-dot">×</i> Missed</span>
+            <span><i class="legend-dot empty-dot"></i> Not yet</span>
+          </div>
+        </div>
+
+        <form class="add-habit-form" (submit)="addHabit($event, habitName)">
+          <label for="habit-name">Add a habit</label>
+          <div class="add-habit-controls">
+            <input #habitName id="habit-name" type="text" maxlength="60" placeholder="What would you like to practice?" autocomplete="off" required />
+            <button type="submit">Add habit</button>
+          </div>
+          <p class="guest-note">Your habits are kept in this browser until you sign in.</p>
+        </form>
+
+        @if (isLoading()) {
+          <div class="empty-tracker">Loading your tracker…</div>
+        } @else {
+          <div class="tracker-card">
+            <div class="habit-management-toolbar">
+              <div class="habit-management-label">
+                @if (selectedHabit(); as selected) {
+                  Selected: <strong>{{ selected.name }}</strong>
+                } @else {
+                  Select a habit name in the first column to manage it.
+                }
+              </div>
+              @if (isEditingSelectedHabit()) {
+                @if (selectedHabit(); as selected) {
+                  <form class="habit-edit-form" (submit)="saveSelectedHabit($event, habitEditName)">
+                    <label class="habit-visually-hidden" for="habit-edit-name">Edit selected habit</label>
+                    <input #habitEditName id="habit-edit-name" type="text" maxlength="60" [value]="selected.name" required />
+                    <button type="submit" [disabled]="isSavingHabit()">Save</button>
+                    <button type="button" class="habit-cancel-button" (click)="cancelEditingSelectedHabit()">Cancel</button>
+                  </form>
+                }
+              } @else {
+                <div class="habit-management-buttons">
+                  <button type="button" [disabled]="!selectedHabit() || isSavingHabit()" (click)="startEditingSelectedHabit()">Edit</button>
+                  <button type="button" class="habit-delete-button" [disabled]="!selectedHabit() || isSavingHabit()" (click)="deleteSelectedHabit()">Delete</button>
+                </div>
+              }
+            </div>
+            <div class="tracker-scroll" tabindex="0" aria-label="Monthly habit tracker. Scroll horizontally to see all days.">
+              <div class="tracker-grid" [style.--day-count]="days().length">
+                <div class="tracker-header tracker-row">
+                  <div class="habit-column header-habit">HABIT</div>
+                  @for (day of days(); track day.getTime()) {
+                    <div class="day-column" [class.today-column]="isCurrentDay(day)">
+                      <span class="weekday-label">{{ weekdayLabel(day) }}</span>
+                      <span class="day-number" [class.today-number]="isCurrentDay(day)">{{ day.getDate() }}</span>
+                    </div>
+                  }
+                </div>
+
+                @for (habit of habits(); track habit.id) {
+                  <div class="tracker-row habit-row">
+                    <button
+                      type="button"
+                      class="habit-column habit-info habit-select-button"
+                      [class.habit-selected]="selectedHabitId() === habit.id"
+                      [attr.aria-pressed]="selectedHabitId() === habit.id"
+                      [attr.aria-label]="'Select habit ' + habit.name"
+                      (click)="selectHabit(habit.id)"
+                    >
+                      <span class="habit-color" [style.background]="habit.color"></span>
+                      <div class="habit-copy">
+                        <strong>{{ habit.name }}</strong>
+                      </div>
+                    </button>
+                    @for (day of days(); track day.getTime()) {
+                      <div class="day-column day-entry" [class.today-column]="isCurrentDay(day)">
+                        <button
+                          type="button"
+                          class="day-mark"
+                          [class.mark-done]="statusFor(habit.id, day) === 'done'"
+                          [class.mark-missed]="statusFor(habit.id, day) === 'missed'"
+                          [class.mark-empty]="statusFor(habit.id, day) === 'empty'"
+                          [disabled]="isFutureDay(day)"
+                          [attr.aria-label]="habit.name + ', ' + day.toLocaleDateString() + ': ' + statusFor(habit.id, day) + (user() ? '' : '. Sign in to track')"
+                          [title]="user() ? 'Click to cycle: done, missed, not yet' : 'Sign in to track this day'"
+                          (click)="toggleStatus(habit, day)"
+                        >
+                          <span class="day-mark-indicator" aria-hidden="true">
+                            @switch (statusFor(habit.id, day)) {
+                              @case ('done') { ✓ }
+                              @case ('missed') { × }
+                            }
+                          </span>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                } @empty {
+                  <div class="empty-tracker">
+                    <strong>Your tracker starts here.</strong>
+                    <span>Add the habits you'd like to make part of your month.</span>
+                  </div>
+                }
+              </div>
+            </div>
+            @if (habits().length) {
+              <div class="tracker-card-footer">
+                <span><span class="footer-live-dot"></span> @if (user()) { Your progress is saved to your account. } @else { Sign in to mark days and save your history. }</span>
+              </div>
+            }
+          </div>
+        }
+
+      </section>
+
+      <section class="yearly-section" aria-labelledby="yearly-title">
+        <div class="yearly-card">
+          <div class="yearly-heading">
+            <div class="yearly-title-group">
+              <span class="yearly-stamp" aria-hidden="true">✦</span>
+              <div>
+                <p class="eyebrow yearly-eyebrow">YOUR YEAR, IN LITTLE MOMENTS</p>
+                <h2 id="yearly-title">Things I Did This Year</h2>
+                <p class="yearly-subtitle">Every little moment makes a story.</p>
+              </div>
+            </div>
+            @if (yearlyActivities().length) {
+              <div class="yearly-progress-count">
+                <strong>{{ completedActivityCount() }} / {{ yearlyActivities().length }}</strong>
+                <span>completed</span>
+              </div>
+            }
+          </div>
+
+          @if (isYearlyChecklistAdmin()) {
+            <form class="yearly-admin-form" (submit)="addYearlyActivity($event, yearlyActivityName)">
+              <label for="yearly-activity-name">Add an activity</label>
+              <div class="yearly-admin-controls">
+                <input #yearlyActivityName id="yearly-activity-name" type="text" maxlength="120" placeholder="A moment worth remembering…" autocomplete="off" required />
+                <button type="submit" [disabled]="isAddingYearlyActivity()">
+                  @if (isAddingYearlyActivity()) { Adding… } @else { Add to my list }
+                </button>
+              </div>
+            </form>
+          }
+
+          @if (isLoadingYearlyChecklist()) {
+            <p class="yearly-empty">Gathering your little moments…</p>
+          } @else if (yearlyActivities().length) {
+            <div class="yearly-progress-track" role="progressbar" aria-label="Yearly checklist completion" [attr.aria-valuenow]="yearlyChecklistProgress()" aria-valuemin="0" aria-valuemax="100">
+              <span [style.width.%]="yearlyChecklistProgress()"></span>
+            </div>
+
+            <div class="yearly-activity-list">
+              @for (activity of yearlyActivities(); track activity.id) {
+                <div class="yearly-activity" [class.activity-completed]="isYearlyActivityCompleted(activity.id)">
+                  @if (editingYearlyActivityId() === activity.id) {
+                    <form class="yearly-edit-form" (submit)="saveYearlyActivity($event, activity.id, yearlyEditName)">
+                      <label class="yearly-visually-hidden" [attr.for]="'yearly-edit-' + activity.id">Edit activity</label>
+                      <input #yearlyEditName [id]="'yearly-edit-' + activity.id" type="text" maxlength="120" [value]="activity.name" required />
+                      <button type="submit" [disabled]="savingYearlyActivityId() === activity.id">Save</button>
+                      <button type="button" class="yearly-cancel-edit" (click)="cancelEditingYearlyActivity()">Cancel</button>
+                    </form>
+                  } @else {
+                    <label class="yearly-activity-check">
+                      <input #activityCheckbox type="checkbox" [checked]="isYearlyActivityCompleted(activity.id)" (change)="setYearlyActivityCompleted(activity.id, activityCheckbox.checked)" />
+                      <span class="yearly-checkbox" aria-hidden="true">
+                        @if (isYearlyActivityCompleted(activity.id)) { ✓ }
+                      </span>
+                      <span class="yearly-activity-name">{{ activity.name }}</span>
+                    </label>
+                    @if (isYearlyChecklistAdmin()) {
+                      <div class="yearly-item-actions">
+                        <button type="button" [attr.aria-label]="'Edit ' + activity.name" (click)="startEditingYearlyActivity(activity.id)">Edit</button>
+                        <button type="button" class="yearly-remove-button" [disabled]="removingYearlyActivityId() === activity.id" [attr.aria-label]="'Remove ' + activity.name" (click)="removeYearlyActivity(activity.id, activity.name)">Remove</button>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+
+            @if (completedActivityCount() === yearlyActivities().length) {
+              <p class="yearly-completion-message">What a year to remember — you did it all! ✨</p>
+            }
+            @if (completedActivityCount()) {
+              <div class="yearly-actions-footer">
+                <button type="button" class="yearly-share-button" (click)="toggleYearlyRecap()">
+                  @if (showYearlyRecap()) { Hide my recap } @else { Make a shareable recap }
+                </button>
+                <span>Open the card below and take a screenshot to share.</span>
+                <button type="button" class="yearly-reset-button" (click)="resetYearlyChecklist()">Reset my checklist</button>
+              </div>
+            }
+            @if (showYearlyRecap() && completedYearlyActivities().length) {
+              <article class="yearly-recap" aria-labelledby="yearly-recap-title">
+                <div class="yearly-recap-topline">
+                  <span>1% TODAY</span>
+                  <span>{{ yearlyRecapYear }}</span>
+                </div>
+                <div class="yearly-recap-heading">
+                  <span class="yearly-recap-star" aria-hidden="true">✦</span>
+                  <p class="eyebrow">MY YEAR IN LITTLE MOMENTS</p>
+                  @if (user(); as currentUser) {
+                    <h3 id="yearly-recap-title">{{ greetingName(currentUser) }}’s year of moments</h3>
+                  } @else {
+                    <h3 id="yearly-recap-title">My year of moments</h3>
+                  }
+                  <p>{{ completedActivityCount() }} things I’m glad I did</p>
+                </div>
+                <ul class="yearly-recap-list">
+                  @for (activity of completedYearlyActivities(); track activity.id) {
+                    <li><span aria-hidden="true">✓</span>{{ activity.name }}</li>
+                  }
+                </ul>
+                <footer>Every little moment makes a story.</footer>
+              </article>
+            }
+          } @else {
+            <div class="yearly-empty">
+              @if (isYearlyChecklistAdmin()) {
+                Add your first activity above to start the scrapbook.
+              } @else if (!user()) {
+                The activity list is being prepared. Sign in as the admin to add activities.
+              } @else {
+                The activity list is being prepared.
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+  @if (showAuth()) {
+    <div class="auth-backdrop" (click)="closeAuth()">
+      <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" (click)="$event.stopPropagation()">
+        <button type="button" class="auth-close" aria-label="Close sign in" (click)="closeAuth()">×</button>
+        <span class="auth-mark" aria-hidden="true">✓</span>
+        <p class="eyebrow">YOUR PERSONAL SPACE</p>
+        <h2 id="auth-title">{{ authMode() === 'register' ? 'Create your account' : 'Welcome back' }}</h2>
+        <p class="auth-description">Your habits and monthly history stay with your account.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button type="button" role="tab" [attr.aria-selected]="authMode() === 'login'" [class.active]="authMode() === 'login'" (click)="setAuthMode('login')">Sign in</button>
+          <button type="button" role="tab" [attr.aria-selected]="authMode() === 'register'" [class.active]="authMode() === 'register'" (click)="setAuthMode('register')">Create account</button>
+        </div>
+        <form #authForm class="auth-form" (submit)="submitAuth($event, authForm)">
+          @if (authMode() === 'register') {
+            <div class="auth-name-fields">
+              <div class="auth-name-field">
+                <label for="auth-first-name">First name</label>
+                <input id="auth-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="60" required />
+              </div>
+              <div class="auth-name-field">
+                <label for="auth-last-name">Last name</label>
+                <input id="auth-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="60" required />
+              </div>
+            </div>
+          }
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" [attr.autocomplete]="authMode() === 'register' ? 'new-password' : 'current-password'" [attr.minlength]="authMode() === 'register' ? 8 : null" maxlength="128" required />
+          @if (authMode() === 'register') {
+            <small>Use at least 8 characters.</small>
+          }
+          @if (authMessage()) {
+            <p class="auth-error" role="alert">{{ authMessage() }}</p>
+          }
+          <button type="submit" class="auth-submit" [disabled]="isSubmitting()">
+            @if (isSubmitting()) { Please wait… } @else if (authMode() === 'register') { Create account } @else { Sign in }
+          </button>
+        </form>
+        @if (googleClientId()) {
+          <div class="auth-divider"><span>or</span></div>
+          <div #googleButton class="google-signin-button"></div>
+        } @else {
+          <p class="auth-google-note">Google sign-in isn't configured yet.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,857 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --font-sans: "DM Sans", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #f7f8f5;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid #6f9877;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #dae9da;
+  color: #26352e;
+}
+
+.yearly-section {
+  margin: 30px 0;
+}
+
+.yearly-card {
+  padding: clamp(20px, 4vw, 36px);
+  border: var(--border);
+  border-radius: 30px;
+  background: var(--surface);
+  box-shadow: var(--hard-shadow);
+  color: var(--ink);
+}
+
+.yearly-heading,
+.yearly-title-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.yearly-heading {
+  justify-content: space-between;
+}
+
+.yearly-stamp {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border: var(--border);
+  border-radius: 16px;
+  background: var(--gold);
+  box-shadow: var(--hard-shadow-sm);
+  color: #261c16;
+  font-size: 27px;
+  transform: rotate(-5deg);
+}
+
+.yearly-eyebrow {
+  margin-bottom: 7px;
+}
+
+.yearly-title-group h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 900;
+  letter-spacing: -0.8px;
+}
+
+.yearly-subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.yearly-progress-count {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.yearly-progress-count strong {
+  padding: 7px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #261c16;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.yearly-admin-form {
+  display: grid;
+  gap: 9px;
+  margin: 24px 0;
+  padding: 18px;
+  border: 2px dashed var(--line);
+  border-radius: 20px;
+  background: var(--surface-soft);
+}
+
+.yearly-admin-form label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.yearly-admin-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.yearly-admin-controls input {
+  width: min(100%, 520px);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+}
+
+.yearly-admin-controls input:focus-visible {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.yearly-admin-controls button,
+.yearly-reset-button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: var(--hard-shadow-sm);
+  color: #261c16;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.yearly-admin-controls button:hover:not(:disabled),
+.yearly-reset-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.yearly-admin-controls button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.yearly-progress-track {
+  height: 14px;
+  overflow: hidden;
+  margin: 24px 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.yearly-progress-track span {
+  display: block;
+  height: 100%;
+  border-right: 2px solid var(--line);
+  border-radius: inherit;
+  background: var(--green-pale);
+  transition: width 180ms ease;
+}
+
+.yearly-activity-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.yearly-activity {
+  position: relative;
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-soft);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.yearly-activity:hover {
+  transform: translate(-2px, -2px) rotate(-0.2deg);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.yearly-activity-check {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.yearly-activity-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.yearly-activity-check input:focus-visible + .yearly-checkbox {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.yearly-checkbox {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border: 2px dashed var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.activity-completed {
+  background: var(--green-wash);
+}
+
+.activity-completed .yearly-checkbox {
+  border-style: solid;
+  background: var(--green-pale);
+}
+
+.activity-completed .yearly-activity-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1px;
+}
+
+.yearly-activity-name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.yearly-item-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.yearly-item-actions button,
+.yearly-edit-form button,
+.yearly-share-button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--gold);
+  color: #261c16;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.habit-management-toolbar {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: var(--border);
+  background: var(--surface-soft);
+}
+
+.habit-management-label {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.habit-management-label strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+.habit-management-buttons,
+.habit-edit-form {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.habit-management-buttons button,
+.habit-edit-form button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #261c16;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.habit-management-buttons button:hover:not(:disabled),
+.habit-edit-form button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.habit-management-buttons .habit-delete-button,
+.habit-edit-form .habit-cancel-button {
+  background: var(--red-pale);
+}
+
+.habit-management-buttons button:disabled,
+.habit-edit-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.habit-edit-form {
+  flex: 1;
+}
+
+.habit-edit-form input {
+  width: min(100%, 300px);
+  min-width: 0;
+  min-height: 36px;
+  flex: 1;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.habit-edit-form input:focus-visible {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.habit-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.habit-select-button {
+  width: 100%;
+  border: 0;
+  border-right: 2px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.habit-select-button:hover {
+  background: var(--surface-soft);
+}
+
+.habit-select-button.habit-selected,
+.habit-row:hover .habit-select-button.habit-selected {
+  background: var(--green-wash);
+  box-shadow: inset 4px 0 var(--gold-deep);
+}
+
+.habit-select-button:focus-visible {
+  z-index: 4;
+  outline: 3px solid var(--gold-deep);
+  outline-offset: -3px;
+}
+
+.yearly-item-actions .yearly-remove-button,
+.yearly-edit-form .yearly-cancel-edit {
+  background: var(--red-pale);
+}
+
+.yearly-remove-button:disabled,
+.yearly-edit-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.yearly-edit-form {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+}
+
+.yearly-edit-form input {
+  min-width: 0;
+  min-height: 36px;
+  flex: 1;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.yearly-edit-form input:focus-visible {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 2px;
+}
+
+.yearly-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.yearly-completion-message,
+.yearly-empty {
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.yearly-completion-message {
+  padding: 13px;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  background: var(--green-wash);
+}
+
+.yearly-reset-button {
+  display: block;
+  margin-left: auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--red-pale);
+  color: #261c16;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.yearly-actions-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.yearly-actions-footer > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.yearly-recap {
+  width: min(100%, 760px);
+  margin: 30px auto 0;
+  padding: clamp(20px, 4vw, 36px);
+  border: 4px solid var(--line);
+  border-radius: 28px;
+  background-color: var(--surface);
+  background-image: radial-gradient(rgb(38 28 22 / 7%) 1px, transparent 1px);
+  background-size: 16px 16px;
+  box-shadow: 8px 8px 0 var(--ink);
+  color: var(--ink);
+}
+
+.yearly-recap-topline {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--line);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.yearly-recap-heading {
+  position: relative;
+  padding: 24px 12px 18px;
+  text-align: center;
+}
+
+.yearly-recap-star {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 13px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  background: var(--gold);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #261c16;
+  font-size: 22px;
+  transform: rotate(-6deg);
+}
+
+.yearly-recap-heading .eyebrow {
+  margin-bottom: 8px;
+}
+
+.yearly-recap-heading h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 5vw, 38px);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+.yearly-recap-heading > p:last-child {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.yearly-recap-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yearly-recap-list li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 2px solid var(--line);
+  border-radius: 13px;
+  background: var(--green-wash);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.yearly-recap-list li span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--green-pale);
+  font-size: 12px;
+}
+
+.yearly-recap footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--line);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .app-shell .tracker-row {
+    grid-template-columns: 180px repeat(var(--day-count), 44px);
+  }
+
+  .app-shell .tracker-row .day-mark {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app-shell .tracker-row .day-mark-indicator {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px dashed var(--line);
+    border-radius: 6px;
+  }
+
+  .app-shell .tracker-row .mark-done,
+  .app-shell .tracker-row .mark-missed {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app-shell .tracker-row .mark-done .day-mark-indicator,
+  .app-shell .tracker-row .mark-missed .day-mark-indicator {
+    border-style: solid;
+  }
+
+  .app-shell .tracker-row .mark-done .day-mark-indicator {
+    background: var(--green-pale);
+  }
+
+  .app-shell .tracker-row .mark-missed .day-mark-indicator {
+    background: var(--red-pale);
+  }
+}
+
+@media (max-width: 600px) {
+  .yearly-heading,
+  .yearly-title-group {
+    align-items: flex-start;
+  }
+
+  .yearly-heading {
+    gap: 12px;
+  }
+
+  .yearly-title-group {
+    gap: 12px;
+  }
+
+  .yearly-stamp {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-width: 2px;
+    font-size: 21px;
+  }
+
+  .yearly-progress-count {
+    flex: 0 0 auto;
+  }
+
+  .yearly-progress-count strong {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .yearly-admin-controls,
+  .yearly-activity-list {
+    grid-template-columns: 1fr;
+  }
+
+  .yearly-recap {
+    padding: 14px;
+  }
+
+  .yearly-recap-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .yearly-recap-list li {
+    gap: 5px;
+    padding: 6px;
+    border-width: 1px;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .yearly-recap-list li span {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+
+  .yearly-recap-heading {
+    padding: 16px 8px 12px;
+  }
+
+  .yearly-recap-heading h3 {
+    font-size: 25px;
+  }
+
+  .yearly-admin-controls {
+    flex-direction: column;
+  }
+
+  .yearly-admin-controls input {
+    width: 100%;
+  }
+
+  .yearly-actions-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .yearly-reset-button {
+    margin-left: 0;
+  }
+
+  .yearly-edit-form {
+    flex-wrap: wrap;
+  }
+
+  .yearly-edit-form input {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes scrapbook-enter {
+    from {
+      opacity: 0;
+      transform: translateY(16px) rotate(-0.4deg);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
+  }
+
+  @keyframes scrapbook-topbar-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .app-shell > .topbar {
+    animation: scrapbook-topbar-enter 500ms ease-out both;
+  }
+
+  .page-content > .welcome-row {
+    animation: scrapbook-enter 600ms 80ms ease-out both;
+  }
+
+  .page-content > .tracker-section {
+    animation: scrapbook-enter 600ms 180ms ease-out both;
+  }
+
+  .page-content > .yearly-section {
+    animation: scrapbook-enter 600ms 280ms ease-out both;
+  }
+
+  .yearly-recap {
+    animation: scrapbook-enter 450ms ease-out both;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .welcome-row,
+  .tracker-card,
+  .yearly-card,
+  .month-picker {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .welcome-row:hover,
+  .tracker-card:hover,
+  .yearly-card:hover,
+  .month-picker:hover {
+    transform: translateY(-3px);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .habit-management-buttons button:not(:disabled),
+  .habit-edit-form button:not(:disabled),
+  .yearly-item-actions button:not(:disabled),
+  .yearly-share-button,
+  .yearly-reset-button,
+  .yearly-admin-controls button:not(:disabled) {
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell > .topbar,
+  .page-content > .welcome-row,
+  .page-content > .tracker-section,
+  .page-content > .yearly-section,
+  .yearly-recap {
+    animation: none;
+  }
+
+  .welcome-row,
+  .tracker-card,
+  .yearly-card,
+  .month-picker {
+    transition: none;
+  }
+}
